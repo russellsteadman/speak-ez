@@ -1,254 +1,103 @@
-Speech synthesis made easy - Browser based text to speech (TTS)
-===
+# SpeakEZ
+
+SpeakEZ is a lightweight TypeScript library that simplifies the use of the Web Speech API for text-to-speech functionality in web applications. It provides an easy-to-use interface for configuring speech parameters, selecting voices, and handling speech synthesis with improved sentence splitting for better results.
+
+## Features
+
+- Simple and intuitive API for text-to-speech synthesis.
+- Configurable speech parameters: volume, rate, pitch, and voice selection.
+- Automatic sentence splitting for improved speech quality.
+- Promise-based interface for easy integration with modern JavaScript/TypeScript applications.
 
 ## Installation
 
+You can install SpeakEZ via npm:
+
 ```bash
-npm install speak-tts
+npm install speak-ez
 ```
-
-## Description
-
-Speech synthesis (tts) for the browser. Wrapping the browser Speech Synthesis API (https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis) and providing a similar interface, it improves it by :
-- giving a Promise-base API (the init() and speak() methods respectively returns a Promise)
--> init() get resolved once voices are loaded
--> speak() get resolved once the full text has been spoken
-- handling the fact that Chrome load voices in an asynchronous manner when others browsers don't
--> onvoiceschanged listener gets triggered in all browsers
-- handling some quirks and bugs of IOS/android devices and some chrome/firefox versions 
-- splitting sentences into several speeches to make it sound more natural, especially for older versions of Chrome (can be disabled)
-- throwing specific exceptions: explicit exceptions will be thrown if you pass parameters with incompatible values to any of the methods
-
-Work in Chrome, opera and Safari (including ios8 and ios9 devices). Tested successfully on Ipad and Android.
-See browser support here : http://caniuse.com/#feat=speech-synthesis
-
-## Demo
-
-Here is a demo:
-[Here](https://codesandbox.io/s/rmloxx60q4)
 
 ## Usage
 
-Import the library :
+Here's a basic example of how to use SpeakEZ in your project:
 
-```javascript
-import Speech from 'speak-tts' // es6
-// var Speech = require('speak-tts') //if you use es5
-```
+```typescript
+import SpeakEZ from 'speak-ez';
 
-Check for browser support :
+const speakWords = async (text: string) => {
+	// Create an instance of SpeakEZ
+	const ez = new SpeakEZ();
 
-```javascript
-const speech = new Speech() // will throw an exception if not browser supported
-if(speech.hasBrowserSupport()) { // returns a boolean
-	console.log("speech synthesis supported")
-}
-```
-
-Init the speech component :
-
-```javascript
-const speech = new Speech()
-speech.init().then((data) => {
-	// The "data" object contains the list of available voices and the voice synthesis params
-	console.log("Speech is ready, voices are available", data)
-}).catch(e => {
-	console.error("An error occured while initializing : ", e)
-})
-```
-
-You can pass the following properties to the init function:
-- volume //default 1
-- lang // default is determined by your browser if not provided
-- voice : the voice to use // default is chosen by your browser if not provided
-- rate // default 1
-- pitch //  default 1
-- splitSentences // default true
-- listeners // object of listeners to attach to the SpeechSynthesis object
-
-```javascript
-// Example with full conf 
-Speech.init({
-   	'volume': 1,
-		'lang': 'en-GB',
-		'rate': 1,
-		'pitch': 1,
-		'voice':'Google UK English Male',
-		'splitSentences': true,
-		'listeners': {
-			'onvoiceschanged': (voices) => {
-				console.log("Event voiceschanged", voices)
-			}
-		}
-})
-```
-
-Read a text :
-
-```javascript
-speech.speak({
-	text: 'Hello, how are you today ?',
-}).then(() => {
-	console.log("Success !")
-}).catch(e => {
-	console.error("An error occurred :", e)
-})
-```
-
-You can pass the following properties to the speak function:
-- text: text to be spoken
-- queue // default true: if set to false, the current speech utterance will be interrupted
-- listeners // object of listeners to attach to the SpeechSynthesisUtterance (see list on https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance)
-
-Read a text (example with all params):
-
-```javascript
-speech.speak({
-	text: 'Hello, how are you today ?',
-	queue: false // current speech will be interrupted,
-	listeners: {
-		onstart: () => {
-			console.log("Start utterance")
-		},
-		onend: () => {
-			console.log("End utterance")
-		},
-		onresume: () => {
-			console.log("Resume utterance")
-		},
-		onboundary: (event) => {
-			console.log(event.name + ' boundary reached after ' + event.elapsedTime + ' milliseconds.')
-		}
+	// Check for browser support
+	if (!ez.isSupportedBrowser) {
+		console.error('Speech Synthesis is not supported in this browser.');
+		return;
 	}
-}).then(() => {
-	console.log("Success !")
-}).catch(e => {
-	console.error("An error occurred :", e)
-})
+
+	// Speak the provided text
+	ez.speak(text);
+};
+
+speakWords('Hello world!');
 ```
 
-Set language (note that the language must be supported by the client browser) :
+## API
 
-```javascript
-Speech.setLanguage('en-US')
-```
+### `new SpeakEZ()`
 
-Set the voice (note that the voice must be supported by the client browser) :
+Creates a new instance of SpeakEZ with optional configuration.
 
-```javascript
-Speech.setVoice('Fiona') // you can pass a SpeechSynthesisVoice as returned by the init() function or just its name
-```
+### `init(config?)`
 
-Set the rate :
+Initializes the SpeakEZ instance with the provided configuration and fetches available voices. This is not strictly necessary unless you want to set a custom voice. Individual properties can be set directly on the instance.
 
-```javascript
-Speech.setRate(1) 
-```
+#### `config` Object Properties
 
-Set the volume :
+- `lang`: Language code for selecting the default voice (e.g., 'en-US').
+- `volume`: Volume level (0.0 to 1.0).
+- `rate`: Speech rate (0.1 to 10).
+- `pitch`: Speech pitch (0.0 to 2.0).
+- `voice`: Selected voice for speech synthesis (string or SpeechSynthesisVoice).
+- `shouldSplitSentences`: Boolean indicating whether to split text into sentences for better speech synthesis
 
-```javascript
-Speech.setVolume(1) 
-```
+### `speak(text, options?)`
 
-Set the pitch :
+Speaks the provided text with optional event listeners.
 
-```javascript
-Speech.setPitch(1) 
-```
+#### `text`
 
-Pause talking in progress:
+The text to be spoken.
 
-```javascript
-Speech.pause()
-```
+#### `options` Object Properties
 
-Resume talking in progress:
+- `listeners`: An object containing event listeners for speech synthesis events (`start`, `end`, `error`, `pause`, `resume`, `mark`, `boundary`).
+- `interrupt`: Boolean indicating whether to interrupt ongoing speech (default: `false`).
 
-```javascript
-Speech.resume()
-```
+### `pause()`
 
-Cancel talking in progress:
+Pauses the current speech synthesis.
 
-```javascript
-Speech.cancel()
-```
+### `resume()`
 
-Get boolean indicating if the utterance queue contains as-yet-unspoken utterances:
+Resumes the paused speech synthesis.
 
-```javascript
-Speech.pending()
-```
+### `cancel()`
 
-Get boolean indicating if talking is paused:
+Cancels the current speech synthesis.
 
-```javascript
-Speech.paused()
-```
+### Properties
 
-Get boolean indicating if talking is in progress:
-
-```javascript
-Speech.speaking()
-```
-
-## Supported languages (list may be incomplete and depends on your browser)
-```
-ar-SA
-cs-CZ
-da-DK
-de-DE
-el-GR
-en
-en-AU
-en-GB
-en-IE
-en-IN
-en-US
-en-ZA
-es-AR
-es-ES
-es-MX
-es-US
-fi-FI
-fr-CA
-fr-FR
-he-IL
-hi-IN
-hu-HU
-id-ID
-it-IT
-ja-JP
-ko-KR
-nb-NO
-nl-BE
-nl-NL
-pl-PL
-pt-BR
-pt-PT
-ro-RO
-ru-RU
-sk-SK
-sv-SE
-th-TH
-tr-TR
-zh-CN
-zh-HK
-zh-TW
-```
-
-## Tests
-
-These will be added soon. Please do not hesitate to add some !
-
-## About the Author
-
-I am a full-stack Javascript developer based in Lyon, France.
-
-[Check out my website](http://www.thomschell.com)
+- `isSupportedBrowser`: Boolean indicating if the browser supports Speech Synthesis.
+- `voices`: Array of available speech synthesis voices.
+- `volume`: Volume level (0.0 to 1.0).
+- `rate`: Speech rate (0.1 to 10).
+- `pitch`: Speech pitch (0.0 to 2.0).
+- `shouldSplitSentences`: Boolean indicating whether to split text into sentences for better speech synthesis
+- `voice`: Selected voice for speech synthesis.
+- `speaking`: Boolean indicating if speech synthesis is currently in progress.
+- `pending`: Boolean indicating if speech synthesis is pending.
+- `paused`: Boolean indicating if speech synthesis is paused.
 
 ## License
 
-speak-tts is dual licensed under the MIT license and GPL.
-For more information click [here](https://opensource.org/licenses/MIT).
+SpeakEZ is licensed under the MIT License. See the [LICENSE](LICENSE) file for more information.
