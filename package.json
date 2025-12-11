@@ -1,13 +1,14 @@
 {
   "name": "speak-ez",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Browser Text-to-Speech (TTS using WebSpeech API) made easy",
   "type": "module",
   "source": "src/speakEZ.ts",
   "module": "dist/speakEZ.js",
+  "types": "dist/speakEZ.d.ts",
   "scripts": {
-    "build": "rspack build",
-    "prepublishOnly": "rspack build"
+    "build": "rspack build && tsc",
+    "prepublishOnly": "rspack build && tsc"
   },
   "author": "Russell Steadman",
   "homepage": "https://github.com/russellsteadman/speak-ez",
