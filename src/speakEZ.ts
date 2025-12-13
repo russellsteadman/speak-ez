@@ -78,10 +78,17 @@ class SpeakTTS {
   }
 
   private async loadVoices(timeoutInMilliseconds = 1000): Promise<void> {
-    return Promise.all([
+    return new Promise((res, rej) => {
+      setTimeout(() => {
+        rej("Timed out waiting for voices to load from Speech Synthesis API");
+      }, timeoutInMilliseconds);
+
+      const refetchVoices: () => Promise<void> = () =>
+        this.fetchVoices().catch(() => refetchVoices());
+
       Promise.any([
         // Try to fetch voices by checking
-        this.fetchVoices().catch(() => this.fetchVoices()),
+        refetchVoices(),
 
         // Or wait for the onvoiceschanged event
         new Promise<void>((resolve) => {
@@ -89,17 +96,8 @@ class SpeakTTS {
             if (this.voices.length > 0) resolve();
           });
         }),
-      ]),
-
-      // Timeout promise
-      new Promise((_, reject) => {
-        setTimeout(() => {
-          reject(
-            "Timed out waiting for voices to load from Speech Synthesis API"
-          );
-        }, timeoutInMilliseconds);
-      }),
-    ]).then(([voices]) => voices);
+      ]).then(() => res());
+    });
   }
 
   set voice(voice: string | SpeechSynthesisVoice) {
