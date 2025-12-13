@@ -49,14 +49,13 @@ class SpeakTTS {
     pitch?: number;
     voice?: string | SpeechSynthesisVoice;
     shouldSplitSentences?: boolean;
+    voiceLoadTimeoutInMilliseconds?: number;
   }) {
     if (!this.isSupportedBrowser) {
       throw new Error(
         "Speech Synthesis is not supported in this browser. See https://caniuse.com/speech-synthesis for more details."
       );
     }
-
-    if (this.voices.length === 0) await this.loadVoices();
 
     if (config?.lang) this.lang = config.lang;
     if (config?.voice) this.voice = config.voice;
@@ -65,6 +64,9 @@ class SpeakTTS {
     if (config?.pitch) this.pitch = config.pitch;
     if (config?.shouldSplitSentences)
       this.shouldSplitSentences = config.shouldSplitSentences;
+
+    if (this.voices.length === 0)
+      await this.loadVoices(config.voiceLoadTimeoutInMilliseconds ?? 1000);
   }
 
   private async fetchVoices(): Promise<void> {

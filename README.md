@@ -59,6 +59,7 @@ Initializes the SpeakEZ instance with the provided configuration and fetches ava
 - `pitch`: Speech pitch (0.0 to 2.0).
 - `voice`: Selected voice for speech synthesis (string or SpeechSynthesisVoice).
 - `shouldSplitSentences`: Boolean indicating whether to split text into sentences for better speech synthesis
+- `voiceLoadTimeoutInMilliseconds`: Timeout in milliseconds to wait for voices to load (default: 1000).
 
 ### `speak(text, options?)`
 
